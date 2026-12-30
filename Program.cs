@@ -11,13 +11,19 @@ using Microsoft.OpenApi;
 using CentralAnalytics.SDK.Extensions;
 
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("BlogDb")
     ?? throw new InvalidOperationException("Missing ConnectionStrings:BlogDb.");
 
-builder.Services.AddDbContext<BlogDbContext>(options =>
-    options.UseSqlServer(connectionString));
+
+builder.Services.AddDbContext<BlogDbContext>((serviceProvider, options) =>
+{
+    options.UseSqlServer(connectionString);
+
+    options.AddCentralAnalyticsAuditing(serviceProvider);
+});
 
 var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
 var jwtSettings = jwtSection.Get<JwtSettings>()
@@ -121,6 +127,7 @@ app.UseSwaggerUI();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapCentralAnalyticsEndpoints();
 
 app.MapApiInfo();
 
