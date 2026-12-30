@@ -22,7 +22,11 @@ public sealed class JwtTokenService : IJwtTokenService
 
     public (string Token, DateTimeOffset ExpiresAt) GenerateToken(string userId, string username, string role)
     {
-        var expiresAt = DateTimeOffset.Now.AddMinutes(_settings.ExpiryMinutes);
+        if (_settings.ExpiryMinutes <= 0)
+            throw new InvalidOperationException("Jwt:ExpiryMinutes must be greater than zero.");
+
+        var issuedAtUtc = DateTimeOffset.UtcNow;
+        var expiresAt = issuedAtUtc.AddMinutes(_settings.ExpiryMinutes);
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.Key));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
@@ -40,7 +44,7 @@ public sealed class JwtTokenService : IJwtTokenService
             issuer: _settings.Issuer,
             audience: _settings.Audience,
             claims: claims,
-            notBefore: DateTime.Now,
+            notBefore: issuedAtUtc.UtcDateTime,
             expires: expiresAt.UtcDateTime,
             signingCredentials: credentials);
 
