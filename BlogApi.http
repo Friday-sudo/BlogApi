@@ -1,0 +1,60 @@
+@host = http://localhost:5200
+
+### API Overview
+GET {{host}}/
+
+### Health
+GET {{host}}/health
+
+### Login (get JWT token)
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "ChangeMe123!"
+}
+
+### Get Current User (protected)
+GET {{host}}/api/auth/me
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### List Posts (paged)
+GET {{host}}/api/posts?page=1&pageSize=10&sort=popular
+
+### Create Post (protected)
+POST {{host}}/api/posts
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "My First Blog Post",
+  "summary": "A short summary of the post.",
+  "content": "Full blog content goes here.",
+  "authorName": "Jagdish",
+  "tags": ["dotnet", "blog"],
+  "publishImmediately": true
+}
+
+### Get Post by Slug
+GET {{host}}/api/posts/slug/getting-started-with-central-analytics-sdk
+
+### List Categories
+GET {{host}}/api/categories
+
+### Create Category (protected)
+POST {{host}}/api/categories
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Backend",
+  "description": "APIs, databases, and distributed systems."
+}
+
+### List Tags
+GET {{host}}/api/tags
+
+### Posts by Tag
+GET {{host}}/api/tags/dotnet/posts
