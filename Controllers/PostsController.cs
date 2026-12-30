@@ -47,8 +47,8 @@ public sealed class PostsController : ControllerBase
         {
             "popular" => query.OrderByDescending(p => p.ViewsCount).ThenByDescending(p => p.LikesCount),
             "liked" => query.OrderByDescending(p => p.LikesCount),
-            "oldest" => query.OrderBy(p => p.CreatedAtUtc),
-            _ => query.OrderByDescending(p => p.CreatedAtUtc)
+            "oldest" => query.OrderBy(p => p.CreatedAt),
+            _ => query.OrderByDescending(p => p.CreatedAt)
         };
 
         var total = await query.CountAsync(ct);
@@ -96,7 +96,7 @@ public sealed class PostsController : ControllerBase
         if (request.CategoryId.HasValue && !await _db.Categories.AnyAsync(c => c.Id == request.CategoryId.Value, ct))
             return BadRequest(new { error = $"Category '{request.CategoryId}' does not exist." });
 
-        var now = DateTimeOffset.UtcNow;
+        var now = DateTimeOffset.Now;
         var id = Guid.NewGuid();
         var baseSlug = BlogMapping.ToSlug(request.Title);
         var slugExists = await _db.Posts.AnyAsync(p => p.Slug == baseSlug, ct);
@@ -113,8 +113,8 @@ public sealed class PostsController : ControllerBase
             CategoryId = request.CategoryId,
             TagsCsv = BlogMapping.ToTagsCsv(request.Tags),
             Status = request.PublishImmediately ? PostStatus.Published : PostStatus.Draft,
-            CreatedAtUtc = now,
-            PublishedAtUtc = request.PublishImmediately ? now : null
+            CreatedAt = now,
+            PublishedAt = request.PublishImmediately ? now : null
         };
 
         _db.Posts.Add(post);
@@ -135,7 +135,7 @@ public sealed class PostsController : ControllerBase
         if (request.CategoryId.HasValue && !await _db.Categories.AnyAsync(c => c.Id == request.CategoryId.Value, ct))
             return BadRequest(new { error = $"Category '{request.CategoryId}' does not exist." });
 
-        var now = DateTimeOffset.UtcNow;
+        var now = DateTimeOffset.Now;
         post.Title = request.Title.Trim();
         post.Summary = request.Summary?.Trim() ?? string.Empty;
         post.Content = request.Content.Trim();
@@ -145,9 +145,9 @@ public sealed class PostsController : ControllerBase
         {
             post.Status = request.Status.Value;
             if (post.Status == PostStatus.Published)
-                post.PublishedAtUtc ??= now;
+                post.PublishedAt ??= now;
         }
-        post.UpdatedAtUtc = now;
+        post.UpdatedAt = now;
 
         await _db.SaveChangesAsync(ct);
         return Ok(post.ToDto());
@@ -165,7 +165,7 @@ public sealed class PostsController : ControllerBase
         if (request.CategoryId.HasValue && !await _db.Categories.AnyAsync(c => c.Id == request.CategoryId.Value, ct))
             return BadRequest(new { error = $"Category '{request.CategoryId}' does not exist." });
 
-        var now = DateTimeOffset.UtcNow;
+        var now = DateTimeOffset.Now;
         if (request.Title is not null) post.Title = request.Title.Trim();
         if (request.Summary is not null) post.Summary = request.Summary.Trim();
         if (request.Content is not null) post.Content = request.Content.Trim();
@@ -175,9 +175,9 @@ public sealed class PostsController : ControllerBase
         {
             post.Status = request.Status.Value;
             if (post.Status == PostStatus.Published)
-                post.PublishedAtUtc ??= now;
+                post.PublishedAt ??= now;
         }
-        post.UpdatedAtUtc = now;
+        post.UpdatedAt = now;
 
         await _db.SaveChangesAsync(ct);
         return Ok(post.ToDto());
@@ -206,10 +206,10 @@ public sealed class PostsController : ControllerBase
         if (post is null)
             return NotFound(new { error = $"Post '{id}' not found." });
 
-        var now = DateTimeOffset.UtcNow;
+        var now = DateTimeOffset.Now;
         post.Status = PostStatus.Published;
-        post.PublishedAtUtc ??= now;
-        post.UpdatedAtUtc = now;
+        post.PublishedAt ??= now;
+        post.UpdatedAt = now;
 
         await _db.SaveChangesAsync(ct);
         return Ok(post.ToDto());

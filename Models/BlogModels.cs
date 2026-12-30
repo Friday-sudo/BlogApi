@@ -15,7 +15,7 @@ public sealed class CategoryEntity
     public string Name { get; set; } = string.Empty;
     public string Slug { get; set; } = string.Empty;
     public string? Description { get; set; }
-    public DateTimeOffset CreatedAtUtc { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
 
     public ICollection<BlogPostEntity> Posts { get; set; } = [];
 }
@@ -36,9 +36,9 @@ public sealed class BlogPostEntity
     public int LikesCount { get; set; }
     public int SharesCount { get; set; }
     public int SavesCount { get; set; }
-    public DateTimeOffset CreatedAtUtc { get; set; }
-    public DateTimeOffset? PublishedAtUtc { get; set; }
-    public DateTimeOffset? UpdatedAtUtc { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? PublishedAt { get; set; }
+    public DateTimeOffset? UpdatedAt { get; set; }
 
     public ICollection<CommentEntity> Comments { get; set; } = [];
 }
@@ -52,8 +52,8 @@ public sealed class CommentEntity
     public string? AuthorEmail { get; set; }
     public string Content { get; set; } = string.Empty;
     public int LikesCount { get; set; }
-    public DateTimeOffset CreatedAtUtc { get; set; }
-    public DateTimeOffset? UpdatedAtUtc { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? UpdatedAt { get; set; }
 }
 
 // Response DTOs
@@ -62,7 +62,7 @@ public sealed record CategoryDto(
     string Name,
     string Slug,
     string? Description,
-    DateTimeOffset CreatedAtUtc);
+    DateTimeOffset CreatedAt);
 
 public sealed record CommentDto(
     Guid Id,
@@ -71,8 +71,8 @@ public sealed record CommentDto(
     string? AuthorEmail,
     string Content,
     int LikesCount,
-    DateTimeOffset CreatedAtUtc,
-    DateTimeOffset? UpdatedAtUtc);
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? UpdatedAt);
 
 public sealed record BlogPostDto(
     Guid Id,
@@ -88,9 +88,9 @@ public sealed record BlogPostDto(
     int LikesCount,
     int SharesCount,
     int SavesCount,
-    DateTimeOffset CreatedAtUtc,
-    DateTimeOffset? PublishedAtUtc,
-    DateTimeOffset? UpdatedAtUtc);
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? PublishedAt,
+    DateTimeOffset? UpdatedAt);
 
 // Request DTOs
 public sealed record CreateCategoryRequest(string Name, string? Description = null);
@@ -171,12 +171,12 @@ public static partial class BlogMapping
         p.Id, p.Title, p.Slug, p.Summary, p.Content, p.AuthorName,
         p.CategoryId, ParseTags(p.TagsCsv), p.Status,
         p.ViewsCount, p.LikesCount, p.SharesCount, p.SavesCount,
-        p.CreatedAtUtc, p.PublishedAtUtc, p.UpdatedAtUtc);
+        p.CreatedAt, p.PublishedAtUtc, p.UpdatedAtUtc);
 
     public static CommentDto ToDto(this CommentEntity c) => new(
         c.Id, c.PostId, c.AuthorName, c.AuthorEmail, c.Content,
-        c.LikesCount, c.CreatedAtUtc, c.UpdatedAtUtc);
+        c.LikesCount, c.CreatedAt, c.UpdatedAtUtc);
 
     public static CategoryDto ToDto(this CategoryEntity c) => new(
-        c.Id, c.Name, c.Slug, c.Description, c.CreatedAtUtc);
+        c.Id, c.Name, c.Slug, c.Description, c.CreatedAt);
 }

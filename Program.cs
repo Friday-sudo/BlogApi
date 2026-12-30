@@ -107,7 +107,7 @@ await using (var scope = app.Services.CreateAsyncScope())
                 Username = bootstrapUsername,
                 NormalizedUsername = normalizedUsername,
                 Role = bootstrapRole,
-                CreatedAtUtc = DateTimeOffset.UtcNow
+                CreatedAt = DateTimeOffset.Now
             };
             var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<UserEntity>>();
             user.PasswordHash = passwordHasher.HashPassword(user, bootstrapPassword);
@@ -131,7 +131,7 @@ app.MapCentralAnalyticsEndpoints();
 
 app.MapApiInfo();
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok", utc = DateTimeOffset.UtcNow }));
+app.MapGet("/health", () => Results.Ok(new { status = "ok", utc = DateTimeOffset.Now }));
 
 app.MapControllers();
 

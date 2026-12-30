@@ -23,7 +23,7 @@ public sealed class CommentsController : ControllerBase
 
         var comments = await _db.Comments.AsNoTracking()
             .Where(c => c.PostId == postId)
-            .OrderByDescending(c => c.CreatedAtUtc)
+            .OrderByDescending(c => c.CreatedAt)
             .ToListAsync(ct);
 
         return Ok(comments.Select(c => c.ToDto()));
@@ -48,7 +48,7 @@ public sealed class CommentsController : ControllerBase
             AuthorEmail = request.AuthorEmail?.Trim(),
             Content = request.Content.Trim(),
             LikesCount = 0,
-            CreatedAtUtc = DateTimeOffset.UtcNow
+            CreatedAt = DateTimeOffset.Now
         };
 
         _db.Comments.Add(comment);
@@ -70,7 +70,7 @@ public sealed class CommentsController : ControllerBase
             return BadRequest(new { error = "Content is required." });
 
         comment.Content = request.Content.Trim();
-        comment.UpdatedAtUtc = DateTimeOffset.UtcNow;
+        comment.UpdatedAt = DateTimeOffset.Now;
 
         await _db.SaveChangesAsync(ct);
         return Ok(comment.ToDto());

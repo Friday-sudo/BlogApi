@@ -40,7 +40,7 @@ public sealed class TagsController : ControllerBase
         var normalized = tag.Trim().ToLowerInvariant();
         var posts = await _db.Posts.AsNoTracking()
             .Where(p => p.TagsCsv.Contains(normalized))
-            .OrderByDescending(p => p.CreatedAtUtc)
+            .OrderByDescending(p => p.CreatedAt)
             .ToListAsync(ct);
 
         var exact = posts

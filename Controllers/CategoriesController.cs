@@ -51,7 +51,7 @@ public sealed class CategoriesController : ControllerBase
             Name = request.Name.Trim(),
             Slug = slug,
             Description = request.Description?.Trim(),
-            CreatedAtUtc = DateTimeOffset.UtcNow
+            CreatedAt = DateTimeOffset.Now
         };
 
         _db.Categories.Add(category);

@@ -8,7 +8,7 @@ namespace BlogApi.Auth;
 
 public interface IJwtTokenService
 {
-    (string Token, DateTimeOffset ExpiresAtUtc) GenerateToken(string userId, string username, string role);
+    (string Token, DateTimeOffset ExpiresAt) GenerateToken(string userId, string username, string role);
 }
 
 public sealed class JwtTokenService : IJwtTokenService
@@ -20,9 +20,9 @@ public sealed class JwtTokenService : IJwtTokenService
         _settings = options.Value;
     }
 
-    public (string Token, DateTimeOffset ExpiresAtUtc) GenerateToken(string userId, string username, string role)
+    public (string Token, DateTimeOffset ExpiresAt) GenerateToken(string userId, string username, string role)
     {
-        var expiresAtUtc = DateTimeOffset.UtcNow.AddMinutes(_settings.ExpiryMinutes);
+        var expiresAt = DateTimeOffset.Now.AddMinutes(_settings.ExpiryMinutes);
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.Key));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
@@ -40,10 +40,10 @@ public sealed class JwtTokenService : IJwtTokenService
             issuer: _settings.Issuer,
             audience: _settings.Audience,
             claims: claims,
-            notBefore: DateTime.UtcNow,
-            expires: expiresAtUtc.UtcDateTime,
+            notBefore: DateTime.Now,
+            expires: expiresAt.UtcDateTime,
             signingCredentials: credentials);
 
-        return (new JwtSecurityTokenHandler().WriteToken(token), expiresAtUtc);
+        return (new JwtSecurityTokenHandler().WriteToken(token), expiresAt);
     }
 }
