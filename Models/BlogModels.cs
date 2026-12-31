@@ -171,11 +171,11 @@ public static partial class BlogMapping
         p.Id, p.Title, p.Slug, p.Summary, p.Content, p.AuthorName,
         p.CategoryId, ParseTags(p.TagsCsv), p.Status,
         p.ViewsCount, p.LikesCount, p.SharesCount, p.SavesCount,
-        p.CreatedAt, p.PublishedAtUtc, p.UpdatedAtUtc);
+        p.CreatedAt, p.PublishedAt, p.UpdatedAt);
 
     public static CommentDto ToDto(this CommentEntity c) => new(
         c.Id, c.PostId, c.AuthorName, c.AuthorEmail, c.Content,
-        c.LikesCount, c.CreatedAt, c.UpdatedAtUtc);
+        c.LikesCount, c.CreatedAt, c.UpdatedAt);
 
     public static CategoryDto ToDto(this CategoryEntity c) => new(
         c.Id, c.Name, c.Slug, c.Description, c.CreatedAt);
